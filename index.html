@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Points Value Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Raleway:wght@900&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tmi-green: #37b34a;
+    --tmi-green-deep: #2a8f3a;
+    --tmi-green-light: #63cf73;
+    --tmi-green-tint: #e8f5ea;
+    --tmi-ink: #231f20;
+    --tmi-warm-gray: #615659;
+    --tmi-ink-3: #8e8488;
+    --tmi-cream: #fcf3eb;
+    --tmi-white: #ffffff;
+    --tmi-off-white: #fafafa;
+    --tmi-line: #e2ddd3;
+    --tmi-warn: #d4a843;
+    --tmi-danger: #b85544;
+    --tmi-info: #8aa9b8;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Cousine', ui-monospace, monospace;
+    --radius-sm: 6px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-xl: 12px;
+    --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--tmi-cream);
+    color: var(--tmi-ink);
+    line-height: 1.6;
+    padding: 32px 16px 64px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .tmi-eyebrow {
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.12em;
+    color: var(--tmi-warm-gray);
+  }
+  .tmi-hl {
+    background: var(--tmi-green);
+    color: var(--tmi-white);
+    padding: 8px 12px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  header.page { margin-bottom: 28px; }
+  header.page h1 { font-size: 40px; line-height: 1.25; margin: 10px 0 10px; }
+  header.page p.sub { color: var(--tmi-warm-gray); max-width: 66ch; font-size: 15px; }
+
+  .card {
+    background: var(--tmi-white);
+    border: 1px solid var(--tmi-line);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .card h2 { font-size: 20px; margin-bottom: 4px; }
+  .card .card-sub { color: var(--tmi-warm-gray); font-size: 13px; margin-bottom: 18px; }
+
+  .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: end; }
+  label.field { display: block; }
+  label.field .lbl,
+  .field .lbl {
+    font-family: var(--font-body); text-transform: uppercase; font-size: 11px;
+    letter-spacing: 0.08em; color: var(--tmi-warm-gray); display: block; margin-bottom: 6px;
+  }
+  input[type="text"], input[type="number"] {
+    background: var(--tmi-white); border: 1px solid var(--tmi-line);
+    border-radius: var(--radius-md); padding: 9px 12px;
+    font-family: var(--font-sans); font-size: 15px; width: 100%; color: var(--tmi-ink);
+    transition: border-color 150ms var(--ease-out);
+  }
+  input:focus { border-color: var(--tmi-green); }
+  :where(a, button, input):focus-visible { outline: 2px solid var(--tmi-green); outline-offset: 2px; }
+  .field-hint { font-size: 12px; color: var(--tmi-ink-3); margin-top: 5px; }
+
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .metric-card { background: var(--tmi-white); border: 1px solid var(--tmi-line); border-radius: var(--radius-xl); padding: 20px 22px; }
+  .metric-card .tmi-eyebrow { margin-bottom: 8px; }
+  .metric-value { font-family: var(--font-display); font-weight: 900; font-size: 30px; line-height: 1; margin: 6px 0 4px; }
+  .metric-delta { font-size: 13px; color: var(--tmi-warm-gray); }
+  .metric-card.is-plan { background: var(--tmi-ink); }
+  .metric-card.is-plan .tmi-eyebrow,
+  .metric-card.is-plan .metric-value,
+  .metric-card.is-plan .metric-delta { color: var(--tmi-white); }
+  .metric-card.is-over { border-color: var(--tmi-danger); box-shadow: 4px 4px 0 var(--tmi-danger); }
+  .metric-card.is-over .metric-value { color: var(--tmi-danger); }
+
+  .row { padding: 16px 0; border-bottom: 1px solid var(--tmi-line); }
+  .row:last-child { border-bottom: none; }
+  .row.is-empty { opacity: 0.72; }
+  .row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .row-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .row-values { text-align: right; white-space: nowrap; }
+  .rv-main { font-family: var(--font-body); font-weight: 700; font-size: 18px; line-height: 1.15; }
+  .rv-sub { font-family: var(--font-body); font-size: 12px; color: var(--tmi-warm-gray); margin-top: 3px; }
+  .rv-sub .delta-up { color: var(--tmi-green-deep); font-weight: 700; }
+  .rv-sub .delta-down { color: var(--tmi-danger); font-weight: 700; }
+  .rv-sub .delta-flat { color: var(--tmi-warm-gray); font-weight: 700; }
+  .chip {
+    font-family: var(--font-body); text-transform: uppercase; font-size: 10px; letter-spacing: 0.06em;
+    padding: 3px 7px; border-radius: var(--radius-sm); border: 1px solid var(--tmi-line); color: var(--tmi-warm-gray);
+    font-weight: 700;
+  }
+  .chip.type-hotel { color: var(--tmi-info); border-color: var(--tmi-info); }
+  .chip.type-airline { color: var(--tmi-green-deep); border-color: var(--tmi-green-light); }
+  .chip.type-cash { color: var(--tmi-ink); border-color: var(--tmi-ink); }
+  .chip.asked { background: var(--tmi-green-tint); color: var(--tmi-green-deep); border-color: var(--tmi-green-light); }
+  .chip.fixed { color: var(--tmi-warm-gray); }
+  .verdict {
+    font-family: var(--font-body); text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em;
+    padding: 3px 8px; border-radius: var(--radius-sm); font-weight: 700;
+  }
+  .v-strong, .v-good { background: var(--tmi-green-tint); color: var(--tmi-green-deep); }
+  .v-cash { background: #fbf3e0; color: #9a7b22; }
+  .v-below { background: #f7e9e6; color: var(--tmi-danger); }
+
+  .bar-track { height: 10px; background: var(--tmi-off-white); border: 1px solid var(--tmi-line); border-radius: 999px; margin: 10px 0 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 220ms var(--ease-out); }
+
+  .row-controls { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; margin-top: 6px; }
+  .mini-field { display: flex; flex-direction: column; gap: 4px; }
+  .mini-field .lbl { font-family: var(--font-body); text-transform: uppercase; font-size: 10px; letter-spacing: 0.06em; color: var(--tmi-ink-3); }
+  .mini-field input { padding: 6px 9px; font-size: 14px; }
+  .mini-field input.w-sm { width: 92px; }
+  .mini-field input.w-alloc { width: 150px; font-family: var(--font-body); font-weight: 700; }
+  .mini-field input.ro { background: var(--tmi-off-white); color: var(--tmi-warm-gray); }
+  .row-meta { font-size: 12px; color: var(--tmi-warm-gray); margin-top: 8px; }
+
+  button.btn {
+    font-family: var(--font-sans); font-weight: 500; font-size: 14px; cursor: pointer;
+    padding: 9px 18px; border-radius: var(--radius-lg); border: 1px solid var(--tmi-line);
+    background: var(--tmi-white); color: var(--tmi-ink); transition: background 150ms var(--ease-out);
+  }
+  button.btn:hover { background: var(--tmi-green-tint); }
+  button.btn.primary { background: var(--tmi-green); color: var(--tmi-white); border-color: var(--tmi-green); }
+  button.btn.primary:hover { background: var(--tmi-green-deep); }
+  button.btn.tiny { padding: 6px 12px; font-size: 12.5px; border-radius: var(--radius-md); }
+  .btnbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  details { border-top: 1px solid var(--tmi-line); padding-top: 16px; margin-top: 4px; }
+  details summary { cursor: pointer; font-family: var(--font-body); text-transform: uppercase; font-size: 11px; letter-spacing: 0.1em; color: var(--tmi-warm-gray); }
+  details[open] summary { margin-bottom: 12px; }
+  details p, details li { font-size: 13px; color: var(--tmi-warm-gray); }
+  details ul { padding-left: 18px; margin: 8px 0; }
+  details strong { color: var(--tmi-ink); font-weight: 600; }
+  .saved-flag { font-size: 12px; color: var(--tmi-green-deep); font-family: var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; opacity: 0; transition: opacity 220ms var(--ease-out); }
+  .saved-flag.show { opacity: 1; }
+  .foot { font-size: 12px; color: var(--tmi-ink-3); text-align: center; margin-top: 28px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <span class="tmi-eyebrow">Chase Ultimate Rewards · Transfer Allocation Tool</span>
+    <h1>Split your points, see the <span class="tmi-hl">payoff</span></h1>
+    <p class="sub">Type how many points you want to send to each option and the tool shows the dollar value you'd get from each, the total value of the whole plan, and how many points are still sitting unallocated in Chase. Every valuation and bonus is editable, so when rates or transfer bonuses change you just update the field. Nothing is committed until you actually transfer.</p>
+  </header>
+
+  <!-- INPUTS -->
+  <div class="card">
+    <div class="inputs">
+      <label class="field">
+        <span class="lbl">Total points balance</span>
+        <input type="text" id="balance" inputmode="numeric" autocomplete="off">
+        <span class="field-hint" id="balanceWords"></span>
+      </label>
+      <label class="field">
+        <span class="lbl">Cash value (¢ per point)</span>
+        <input type="number" id="cashRate" step="0.05" min="0" autocomplete="off">
+        <span class="field-hint">Statement-credit / cash-out floor. Chase pays 1.0&cent; here.</span>
+      </label>
+      <div class="field">
+        <span class="lbl">Plan controls</span>
+        <span class="btnbar">
+          <button class="btn" id="clearBtn" type="button">Clear allocations</button>
+          <button class="btn primary" id="resetBtn" type="button">Reset all</button>
+          <span class="saved-flag" id="savedFlag">Saved</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRIC STRIP -->
+  <div class="metrics" id="metrics"></div>
+
+  <!-- ALLOCATION ROWS -->
+  <div class="card">
+    <h2>Allocate your points</h2>
+    <p class="card-sub">Enter the points to send to each option. "Apply remaining" fills a row with everything still unallocated. Bars scale to the largest dollar value in your plan.</p>
+    <div id="rows"></div>
+  </div>
+
+  <!-- METHODOLOGY -->
+  <div class="card">
+    <details>
+      <summary>How to read this &amp; where the numbers come from</summary>
+      <p style="margin-bottom:10px;"><strong>The math, per row.</strong> Dollar value = points you apply &times; (1 + bonus%) &times; (cents per point) &div; 100. "After transfer" is how many partner points those become once the bonus is added. "Effective &cent;/pt" is what each <em>original</em> Chase point is worth in that row after the bonus, so it is directly comparable to your cash rate no matter how many points you allocate.</p>
+      <p style="margin-bottom:10px;"><strong>Plan totals.</strong> "Plan value" sums the dollar value of every row. "Allocated" is the points you've assigned; "Unallocated" is what stays liquid in Chase. If you assign more than your balance, the Unallocated card turns red — that plan isn't possible as-is.</p>
+      <p style="margin-bottom:10px;"><strong>The valuations are editable estimates, not gospel.</strong> Defaults reflect mid-2026 industry consensus. The two you asked about are anchored to current sources: Marriott Bonvoy transfers 1:1 with a 55% bonus through June 30, 2026 (1,000 &rarr; 1,550) and is valued around 0.6&ndash;0.8&cent;; Southwest transfers 1:1, is revenue-based at a fixed ~1.3&ndash;1.5&cent;, and its 30% bonus expired June 5, 2026 (default 0). Cash is Chase's 1.0&cent; floor.</p>
+      <p><strong>Two rules that protect you.</strong> Points don't expire while parked in Chase, and every transfer is one-way. Allocate just-in-time for a confirmed booking rather than in bulk.</p>
+    </details>
+  </div>
+
+  <p class="foot">The Missing Ingredient · Personal tool · Not financial or tax advice. Verify live ratios and bonuses in your Chase account before transferring.</p>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // --- Default model. Every cpp is an editable starting estimate; apply starts at 0. ---
+  var DEFAULTS = {
+    balance: 6000000,
+    cashRate: 1.0,
+    cashApply: 0,
+    partners: [
+      { id: "hyatt",     name: "World of Hyatt",              type: "hotel",   cpp: 1.7, bonus: 0,  apply: 0, asked: false, fixed: false, note: "Strongest Chase partner. Best on high-cash-rate hotel nights." },
+      { id: "aeroplan",  name: "Air Canada Aeroplan",         type: "airline", cpp: 1.5, bonus: 0,  apply: 0, asked: false, fixed: false, note: "Star Alliance, no fuel surcharges. Great for premium-cabin awards." },
+      { id: "virgin",    name: "Virgin Atlantic Flying Club", type: "airline", cpp: 1.5, bonus: 0,  apply: 0, asked: false, fixed: false, note: "Sweet spots on Delta One and ANA business class. 30% bonus runs through July 14, 2026 — type 30 to model it." },
+      { id: "united",    name: "United MileagePlus",          type: "airline", cpp: 1.35,bonus: 0,  apply: 0, asked: false, fixed: false, note: "Most practical domestic + broad Star Alliance access." },
+      { id: "flyingblue",name: "Flying Blue (AF / KLM)",      type: "airline", cpp: 1.3, bonus: 0,  apply: 0, asked: false, fixed: false, note: "Best when a Promo Rewards discount hits your route." },
+      { id: "avios",     name: "British Airways Avios",       type: "airline", cpp: 1.3, bonus: 0,  apply: 0, asked: false, fixed: false, note: "Cheap short-haul on American / Alaska." },
+      { id: "southwest", name: "Southwest Rapid Rewards",     type: "airline", cpp: 1.4, bonus: 0,  apply: 0, asked: true,  fixed: true,  note: "Revenue-based: value is capped near the cash fare. 30% bonus expired June 5, 2026." },
+      { id: "marriott",  name: "Marriott Bonvoy",             type: "hotel",   cpp: 0.7, bonus: 55, apply: 0, asked: true,  fixed: false, note: "55% bonus through June 30, 2026. Weak partner; only worth it for a specific stay." },
+      { id: "ihg",       name: "IHG One Rewards",             type: "hotel",   cpp: 0.5, bonus: 0,  apply: 0, asked: false, fixed: false, note: "Lowest value of the hotel partners." }
+    ]
+  };
+
+  var STORE_KEY = "points-calc:state:v2";
+  var hasStorage = (typeof window !== "undefined" && window.storage && typeof window.storage.get === "function");
+
+  var state = clone(DEFAULTS);
+  var rowRefs = [];          // one entry per rendered row: { id, isCash, refs:{...}, model getter }
+  var balInput, cashRateInput;
+
+  // --- Helpers ---
+  var usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  var num0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  function money(n) { return usd0.format(Math.round(n)); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function clamp(n, lo, hi) { n = isFinite(n) ? n : lo; return Math.max(lo, Math.min(hi, n)); }
+  function digits(s) { var v = parseInt(String(s).replace(/[^0-9]/g, ""), 10); return isFinite(v) ? v : 0; }
+  function floatSafe(s) { var v = parseFloat(s); return isFinite(v) ? v : 0; }
+  function balanceWords(n) {
+    if (n >= 1000000) return (Math.round(n / 100000) / 10).toLocaleString() + " million points";
+    return num0.format(n) + " points";
+  }
+
+  function allocatedTotal() {
+    var sum = state.cashApply || 0;
+    state.partners.forEach(function (p) { sum += (p.apply || 0); });
+    return sum;
+  }
+
+  function rowValue(opt) {
+    if (opt.isCash) return opt.apply * state.cashRate / 100;
+    var mult = 1 + (opt.bonus / 100);
+    return opt.apply * mult * opt.cpp / 100;
+  }
+  function effectiveCpp(opt) {
+    if (opt.isCash) return state.cashRate;
+    return (1 + opt.bonus / 100) * opt.cpp;
+  }
+  function verdict(opt) {
+    if (opt.isCash) return { cls: "v-cash", label: "Cash floor" };
+    var r = effectiveCpp(opt) / state.cashRate;
+    if (r >= 1.5) return { cls: "v-strong", label: "Strong premium" };
+    if (r >= 1.15) return { cls: "v-good", label: "Worth it with a plan" };
+    if (r >= 0.95) return { cls: "v-cash", label: "About cash" };
+    return { cls: "v-below", label: "Below cash" };
+  }
+  function barColor(opt) {
+    if (opt.isCash) return "var(--tmi-ink)";
+    var r = effectiveCpp(opt) / state.cashRate;
+    if (r >= 1.15) return "var(--tmi-green-deep)";
+    if (r >= 0.95) return "var(--tmi-warn)";
+    return "var(--tmi-danger)";
+  }
+
+  // model accessor: returns the live option object (cash or a partner) with isCash flag
+  function optionList() {
+    var list = [{
+      id: "cash", name: "Cash / statement credit", type: "cash", isCash: true,
+      asked: false, fixed: true, note: "Guaranteed, fully liquid floor.",
+      get apply() { return state.cashApply; }, set apply(v) { state.cashApply = v; }
+    }];
+    state.partners.forEach(function (p) {
+      list.push({
+        id: p.id, name: p.name, type: p.type, isCash: false,
+        asked: p.asked, fixed: p.fixed, note: p.note,
+        get apply() { return p.apply; }, set apply(v) { p.apply = v; },
+        get bonus() { return p.bonus; }, get cpp() { return p.cpp; }
+      });
+    });
+    return list;
+  }
+
+  // --- Build the DOM once; keep references for in-place updates (preserves focus while typing) ---
+  function build() {
+    var rowsEl = document.getElementById("rows");
+    rowsEl.innerHTML = "";
+    rowRefs = [];
+    var opts = optionList();
+
+    opts.forEach(function (opt) {
+      var row = document.createElement("div");
+      row.className = "row";
+
+      // Top line
+      var top = document.createElement("div");
+      top.className = "row-top";
+      var name = document.createElement("span");
+      name.className = "row-name";
+      var nm = document.createElement("span"); nm.textContent = opt.name; name.appendChild(nm);
+      if (opt.type === "hotel") name.appendChild(chip("type-hotel", "Hotel"));
+      if (opt.type === "airline") name.appendChild(chip("type-airline", "Airline"));
+      if (opt.type === "cash") name.appendChild(chip("type-cash", "Cash"));
+      if (opt.asked) name.appendChild(chip("asked", "You asked"));
+      if (opt.fixed && !opt.isCash) name.appendChild(chip("fixed", "Fixed value"));
+      var verdictEl = document.createElement("span");
+      verdictEl.className = "verdict";
+      name.appendChild(verdictEl);
+
+      var valuesEl = document.createElement("div");
+      valuesEl.className = "row-values";
+      var mainEl = document.createElement("div"); mainEl.className = "rv-main";
+      var subEl = document.createElement("div"); subEl.className = "rv-sub";
+      valuesEl.appendChild(mainEl); valuesEl.appendChild(subEl);
+      top.appendChild(name); top.appendChild(valuesEl);
+
+      // Bar
+      var track = document.createElement("div"); track.className = "bar-track";
+      var fill = document.createElement("div"); fill.className = "bar-fill"; fill.style.width = "0%";
+      track.appendChild(fill);
+
+      // Controls
+      var controls = document.createElement("div");
+      controls.className = "row-controls";
+
+      // points-to-apply input (all rows)
+      var applyWrap = miniField("Points to apply");
+      var applyInput = document.createElement("input");
+      applyInput.type = "text"; applyInput.inputMode = "numeric"; applyInput.autocomplete = "off";
+      applyInput.className = "w-alloc";
+      bindAllocInput(applyInput, opt);
+      applyWrap.appendChild(applyInput);
+      controls.appendChild(applyWrap);
+
+      // "apply remaining" button
+      var fillWrap = miniField("\u00A0");
+      var fillBtn = document.createElement("button");
+      fillBtn.type = "button"; fillBtn.className = "btn tiny"; fillBtn.textContent = "Apply remaining";
+      fillBtn.addEventListener("click", function () {
+        var remaining = state.balance - allocatedTotal();
+        if (remaining > 0) {
+          opt.apply = (opt.apply || 0) + remaining;
+          applyInput.value = num0.format(opt.apply);
+          update(); scheduleSave();
+        }
+      });
+      fillWrap.appendChild(fillBtn);
+      controls.appendChild(fillWrap);
+
+      var cppInput = null, bonusInput = null, effInput = null, afterInput = null;
+      if (!opt.isCash) {
+        // value cpp
+        var cppWrap = miniField("Value \u00A2/pt");
+        cppInput = document.createElement("input");
+        cppInput.type = "number"; cppInput.step = "0.05"; cppInput.min = "0"; cppInput.className = "w-sm";
+        cppInput.value = opt.cpp;
+        cppInput.addEventListener("input", function () {
+          var p = findPartner(opt.id); if (!p) return;
+          p.cpp = clamp(floatSafe(cppInput.value), 0, 100);
+          update(); scheduleSave();
+        });
+        cppWrap.appendChild(cppInput); controls.appendChild(cppWrap);
+
+        // bonus
+        var bWrap = miniField("Bonus %");
+        bonusInput = document.createElement("input");
+        bonusInput.type = "number"; bonusInput.step = "5"; bonusInput.min = "0"; bonusInput.className = "w-sm";
+        bonusInput.value = opt.bonus;
+        bonusInput.addEventListener("input", function () {
+          var p = findPartner(opt.id); if (!p) return;
+          p.bonus = clamp(floatSafe(bonusInput.value), 0, 500);
+          update(); scheduleSave();
+        });
+        bWrap.appendChild(bonusInput); controls.appendChild(bWrap);
+
+        // effective (read-only)
+        var eWrap = miniField("Effective \u00A2/pt");
+        effInput = document.createElement("input");
+        effInput.type = "text"; effInput.disabled = true; effInput.className = "w-sm ro";
+        eWrap.appendChild(effInput); controls.appendChild(eWrap);
+
+        // after transfer (read-only)
+        var aWrap = miniField("After transfer");
+        afterInput = document.createElement("input");
+        afterInput.type = "text"; afterInput.disabled = true; afterInput.className = "w-alloc ro";
+        aWrap.appendChild(afterInput); controls.appendChild(aWrap);
+      }
+
+      var meta = document.createElement("div");
+      meta.className = "row-meta";
+      meta.textContent = opt.note;
+
+      row.appendChild(top);
+      row.appendChild(track);
+      row.appendChild(controls);
+      row.appendChild(meta);
+      rowsEl.appendChild(row);
+
+      rowRefs.push({
+        id: opt.id, isCash: opt.isCash, opt: opt, rowEl: row,
+        verdictEl: verdictEl, valueEl: mainEl, subEl: subEl, fillEl: fill,
+        applyInput: applyInput, cppInput: cppInput, bonusInput: bonusInput,
+        effInput: effInput, afterInput: afterInput
+      });
+    });
+  }
+
+  function chip(cls, label) { var s = document.createElement("span"); s.className = "chip " + cls; s.textContent = label; return s; }
+  function miniField(label) {
+    var d = document.createElement("div"); d.className = "mini-field";
+    var l = document.createElement("span"); l.className = "lbl"; l.innerHTML = label; d.appendChild(l); return d;
+  }
+  function findPartner(id) { return state.partners.find(function (p) { return p.id === id; }); }
+
+  // alloc input: parse digits live (no reformat mid-type so cursor stays); format on blur; raw on focus
+  function bindAllocInput(inputEl, opt) {
+    inputEl.addEventListener("input", function () {
+      opt.apply = clamp(digits(inputEl.value), 0, 1e12);
+      update(); scheduleSave();
+    });
+    inputEl.addEventListener("focus", function () {
+      inputEl.value = opt.apply ? String(opt.apply) : "";
+    });
+    inputEl.addEventListener("blur", function () {
+      inputEl.value = opt.apply ? num0.format(opt.apply) : "";
+    });
+  }
+
+  // --- Update derived display only (does not rebuild inputs) ---
+  function update() {
+    var opts = optionList();
+    var values = opts.map(rowValue);
+    var maxVal = Math.max.apply(null, values.concat([1]));
+    var planValue = values.reduce(function (a, b) { return a + b; }, 0);
+    var allocated = allocatedTotal();
+    var remaining = state.balance - allocated;
+
+    // metrics
+    var mEl = document.getElementById("metrics");
+    mEl.innerHTML = "";
+    mEl.appendChild(metric("Plan value", money(planValue),
+      allocated > 0 ? (effFmt(state.balance ? planValue / (allocated / 100) : 0) + " blended on allocated pts") : "Allocate points to begin",
+      "is-plan", false));
+    mEl.appendChild(metric("Allocated", num0.format(allocated),
+      state.balance ? (Math.round(allocated / state.balance * 100) + "% of balance") : "", "", false));
+    if (remaining < 0) {
+      mEl.appendChild(metric("Over-allocated", "\u2212" + num0.format(Math.abs(remaining)),
+        "Reduce allocations to fit your balance", "is-over", false));
+    } else {
+      mEl.appendChild(metric("Unallocated (kept in Chase)", num0.format(remaining),
+        "Still liquid \u00B7 doesn't expire", "", false));
+    }
+
+    // rows
+    rowRefs.forEach(function (r) {
+      var opt = r.opt;
+      var val = rowValue(opt);
+      var cashVal = opt.apply * state.cashRate / 100;
+      r.valueEl.textContent = money(val);
+      if (r.isCash) {
+        r.subEl.innerHTML = opt.apply > 0
+          ? "cashed out at " + state.cashRate.toFixed(2) + "\u00A2/pt"
+          : "the liquid floor";
+      } else {
+        var d = val - cashVal;
+        var dcls = Math.abs(d) < 0.5 ? "delta-flat" : (d > 0 ? "delta-up" : "delta-down");
+        var dsign = d > 0 ? "+" : (d < 0 ? "\u2212" : "");
+        r.subEl.innerHTML = "vs " + money(cashVal) + " Chase cash &middot; "
+          + '<span class="' + dcls + '">' + dsign + money(Math.abs(d)) + "</span>";
+      }
+      var v = verdict(opt);
+      r.verdictEl.className = "verdict " + v.cls;
+      r.verdictEl.textContent = v.label;
+      r.fillEl.style.width = Math.max(0, Math.round(val / maxVal * 100)) + "%";
+      r.fillEl.style.background = barColor(opt);
+      r.rowEl.classList.toggle("is-empty", !(opt.apply > 0));
+      if (!r.isCash) {
+        r.effInput.value = effectiveCpp(opt).toFixed(2);
+        var afterPts = opt.apply * (1 + opt.bonus / 100);
+        r.afterInput.value = opt.apply > 0 ? num0.format(Math.round(afterPts)) : "\u2014";
+      }
+    });
+  }
+
+  function effFmt(cpp) { return (isFinite(cpp) ? cpp : 0).toFixed(2) + "\u00A2/pt"; }
+
+  function metric(label, value, delta, extraClass, isBest) {
+    var d = document.createElement("div");
+    d.className = "metric-card " + (extraClass || "");
+    d.innerHTML =
+      '<div class="tmi-eyebrow">' + label + '</div>' +
+      '<div class="metric-value">' + value + '</div>' +
+      '<div class="metric-delta">' + (delta || "") + '</div>';
+    return d;
+  }
+
+  // --- Persistence (graceful: window.storage if present, else in-memory only) ---
+  var saveTimer = null;
+  function scheduleSave() { if (!hasStorage) return; if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 400); }
+  function doSave() {
+    if (!hasStorage) return;
+    try { window.storage.set(STORE_KEY, JSON.stringify(state), false).then(flashSaved, function () {}); } catch (e) {}
+  }
+  function flashSaved() {
+    var f = document.getElementById("savedFlag"); if (!f) return;
+    f.classList.add("show"); setTimeout(function () { f.classList.remove("show"); }, 1200);
+  }
+  function loadSaved() {
+    if (!hasStorage) return Promise.resolve();
+    return window.storage.get(STORE_KEY, false).then(function (res) {
+      if (res && res.value) {
+        try {
+          var s = JSON.parse(res.value);
+          if (s && typeof s.balance === "number") state.balance = s.balance;
+          if (s && typeof s.cashRate === "number") state.cashRate = s.cashRate;
+          if (s && typeof s.cashApply === "number") state.cashApply = s.cashApply;
+          if (s && Array.isArray(s.partners)) {
+            state.partners.forEach(function (p) {
+              var sp = s.partners.find(function (x) { return x.id === p.id; });
+              if (sp) {
+                if (isFinite(sp.cpp)) p.cpp = sp.cpp;
+                if (isFinite(sp.bonus)) p.bonus = sp.bonus;
+                if (isFinite(sp.apply)) p.apply = sp.apply;
+              }
+            });
+          }
+        } catch (e) {}
+      }
+    }, function () {});
+  }
+
+  // --- Sync all input.value fields from state (used on reset / clear) ---
+  function syncAllInputs() {
+    balInput.value = num0.format(state.balance);
+    cashRateInput.value = state.cashRate;
+    document.getElementById("balanceWords").textContent = balanceWords(state.balance);
+    rowRefs.forEach(function (r) {
+      r.applyInput.value = r.opt.apply ? num0.format(r.opt.apply) : "";
+      if (!r.isCash) {
+        var p = findPartner(r.id);
+        if (p) { r.cppInput.value = p.cpp; r.bonusInput.value = p.bonus; }
+      }
+    });
+  }
+
+  // --- Wiring for top-level inputs ---
+  function attachTop() {
+    balInput = document.getElementById("balance");
+    cashRateInput = document.getElementById("cashRate");
+
+    balInput.addEventListener("input", function () {
+      state.balance = clamp(digits(balInput.value), 0, 1e12);
+      document.getElementById("balanceWords").textContent = balanceWords(state.balance);
+      update(); scheduleSave();
+    });
+    balInput.addEventListener("focus", function () { balInput.value = state.balance ? String(state.balance) : ""; });
+    balInput.addEventListener("blur", function () { balInput.value = num0.format(state.balance); });
+
+    cashRateInput.addEventListener("input", function () {
+      state.cashRate = clamp(floatSafe(cashRateInput.value), 0.01, 100);
+      update(); scheduleSave();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", function () {
+      state.cashApply = 0;
+      state.partners.forEach(function (p) { p.apply = 0; });
+      syncAllInputs(); update(); scheduleSave();
+    });
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      state = clone(DEFAULTS);
+      syncAllInputs(); update(); scheduleSave();
+    });
+  }
+
+  // --- Init ---
+  loadSaved().then(function () {
+    attachTop();
+    build();
+    syncAllInputs();
+    update();
+  });
+})();
+</script>
+</body>
+</html>
